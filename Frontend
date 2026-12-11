@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Godavari Pushkaralu – Integrated Pilgrim Assistance Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --river-deep: #0b4f6c;
+      --river-blue: #0174a8;
+      --aqua-blue: #01baef;
+      --teal-accent: #008080;
+      --turquoise: #20b2aa;
+      --bg-light: #e6f4f8;
+      --card-white: #ffffff;
+      --card-blue: #f0f9ff;
+      --text-dark: #0f293a;
+      --text-muted: #4b6b7d;
+      --border-soft: #cce6f0;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --red: #dc2626;
+      --shadow: 0 12px 32px rgba(11, 79, 108, 0.12);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-light); color: var(--text-dark); min-height: 100vh; }
+
+    /* --- REDESIGNED LANDING PAGE --- */
+    .landing-wrapper {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(1, 186, 239, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(32, 178, 170, 0.22), transparent 45%),
+        linear-gradient(160deg, #07394f 0%, #0b4f6c 38%, #008080 100%);
+      padding-bottom: 56px;
+    }
+
+    .hero {
+      color: #fff;
+      padding: 40px 20px 30px;
+      text-align: center;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .gov-seal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(6px);
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.8vw, 2.65rem);
+      letter-spacing: 0.6px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .hero p {
+      max-width: 740px;
+      margin: 0 auto;
+      opacity: 0.95;
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .auth-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Horizontal 3-Role Switcher */
+    .role-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(6, 39, 54, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      border: none;
+      background: transparent;
+      color: #d7f3fc;
+      padding: 13px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+    .role-tab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .role-tab.active {
+      background: linear-gradient(135deg, #ffffff, #e6f7fc);
+      color: var(--river-deep);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Single Active Card with Smooth Slide Animation */
+    .portal-card {
+      background: var(--card-white);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      animation: slideFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .portal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .portal-title-group h2 {
+      font-size: 1.35rem;
+      color: var(--river-deep);
+      margin-bottom: 3px;
+    }
+    .portal-title-group p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e6f4f8;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--river-deep);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--river-deep);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(11, 79, 108, 0.25);
+    }
+
+    .form-panel { display: none; animation: slideFadeIn 0.25s ease; }
+    .form-panel.active { display: block; }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .col-span-2 { grid-column: span 2; }
+
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 5px;
+    }
+    .req-star { color: var(--red); }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--river-blue);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+    .has-icon { padding-left: 34px !important; }
+    .has-toggle { padding-right: 42px !important; }
+
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid #b8d8e6;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+    }
+    .radio-option input[type="radio"] { width: auto; accent-color: var(--river-deep); }
+
+    .status-banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.45;
+    }
+    .status-banner.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .status-banner.success { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .status-banner.info { display: block; background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+
+    .perm-notice {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card-blue);
+      border: 1px solid var(--border-soft);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* Shared Controls & Dashboard Styles (Preserved) */
+    .card {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(11, 79, 108, 0.08);
+    }
+    .card.tint { background: var(--card-blue); }
+    h2 { font-size: 1.25rem; color: var(--river-deep); margin-bottom: 12px; }
+    h3 { font-size: 1.05rem; color: var(--river-deep); margin-bottom: 10px; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 8px 0 4px; color: var(--text-dark); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #b8d8e6;
+      background: #fff;
+      color: var(--text-dark);
+      font-size: 0.94rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--river-blue);
+      box-shadow: 0 0 0 3px rgba(1, 186, 239, 0.18);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { opacity: 0.93; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: linear-gradient(135deg, var(--river-deep), var(--river-blue)); color: #fff; }
+    .btn-teal { background: linear-gradient(135deg, var(--teal-accent), var(--turquoise)); color: #fff; }
+    .btn-aqua { background: var(--aqua-blue); color: #062534; }
+    .btn-outline { background: transparent; border: 1px solid var(--river-deep); color: var(--river-deep); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+
+    /* App Shell */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.active { display: flex; }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, var(--river-deep), #08384d);
+      color: #fff;
+      padding: 20px 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .brand-box { padding: 8px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 8px; }
+    .brand-box small { color: #a5e8ff; display: block; margin-top: 4px; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #e2f5fc;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.12); }
+    .nav-btn.active { background: var(--aqua-blue); color: #052230; font-weight: 700; }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .content { padding: 22px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-yellow { background: #fef9c3; color: #854d0e; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-blue { background: #e0f2fe; color: #075985; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--river-deep); margin: 4px 0; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 9px 8px; text-align: left; }
+    th { background: var(--card-blue); color: var(--river-deep); }
+
+    .bar-row { margin: 10px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: #dceef5; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal-accent), var(--aqua-blue)); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--river-deep);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      display: none;
+      max-width: 360px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .role-nav { grid-template-columns: 1fr; }
+      .grid-form { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+      .portal-card { padding: 20px 16px; }
+      .app-shell.active { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; }
+      .brand-box { display: none; }
+      .nav-btn { width: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- REDESIGNED FIRST LANDING PAGE -->
+  <section id="landingView" class="landing-wrapper">
+    <header class="hero">
+      <div class="gov-seal-pill">
+        <span>East Godavari District Administration • Andhra Pradesh</span>
+        <span class="badge b-blue" id="netStatusBadge">Checking Connectivity...</span>
+      </div>
+      <h1>WELCOME TO GODAVARI PUSHKARALU</h1>
+      <p>An Integrated AI-Powered Pilgrim Assistance, Safety and Volunteer Coordination Platform.</p>
+    </header>
+
+    <div class="auth-container">
+      <!-- THREE NAVIGATION OPTIONS (ONLY ONE FORM DISPLAYED AT A TIME) -->
+      <nav class="role-nav" aria-label="Portal Role Selection">
+        <button type="button" class="role-tab active" id="tab-VISITOR" onclick="selectRoleSection('VISITOR')">
+          <span>1. Visitor Details</span>
+        </button>
+        <button type="button" class="role-tab" id="tab-VOLUNTEER" onclick="selectRoleSection('VOLUNTEER')">
+          <span>2. Volunteer Details</span>
+        </button>
+        <button type="button" class="role-tab" id="tab-GOV" onclick="selectRoleSection('GOV')">
+          <span>3. Government Official Details</span>
+        </button>
+      </nav>
+
+      <!-- SINGLE ACTIVE ROLE CARD -->
+      <div class="portal-card" id="activePortalCard">
+
+        <!-- SECTION 1: VISITOR DETAILS -->
+        <div id="section-VISITOR" class="role-section">
+          <div class="portal-header">
+            <div class="portal-title-group">
+              <h2>Visitor Details Portal</h2>
+              <p>Register for pilgrim assistance & QR pass, or sign in with your existing account.</p>
+            </div>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="visModeSignup" onclick="switchAuthMode('VISITOR', 'signup')">Sign Up</button>
+              <button type="button" class="mode-btn" id="visModeLogin" onclick="switchAuthMode('VISITOR', 'login')">Login</button>
+            </div>
+          </div>
+
+          <div id="visBanner" class="status-banner"></div>
+
+          <!-- A. VISITOR SIGN UP FORM -->
+          <form id="visitorSignupForm" class="form-panel active" onsubmit="handleVisitorSignup(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group col-span-2">
+                <label>1. Visitor Full Name <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#128100;</span>
+                  <input name="fullName" class="has-icon" required placeholder="Enter full name as per ID" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>2. Mobile Number <span class="muted">(Mobile or Email required)</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#128241;</span>
+                  <input name="phone" type="tel" class="has-icon" placeholder="e.g., 9876543210" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>3. Email Address <span class="muted">(Mobile or Email required)</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#9993;</span>
+                  <input name="email" type="email" class="has-icon" placeholder="e.g., pilgrim@example.com" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>4. District <span class="req-star">*</span></label>
+                <input name="district" required placeholder="e.g., East Godavari" />
+              </div>
+
+              <div class="field-group">
+                <label>5. City <span class="req-star">*</span></label>
+                <input name="city" required placeholder="e.g., Rajahmundry" />
+              </div>
+
+              <div class="field-group">
+                <label>6. State <span class="req-star">*</span></label>
+                <input name="state" required value="Andhra Pradesh" />
+              </div>
+
+              <div class="field-group">
+                <label>7. Number of Visitors <span class="req-star">*</span></label>
+                <input name="groupSize" type="number" min="1" max="50" value="1" required />
+              </div>
+
+              <div class="field-group">
+                <label>8. Visiting Date <span class="req-star">*</span></label>
+                <input name="visitDate" type="date" required />
+              </div>
+
+              <div class="field-group">
+                <label>9. Disability Status <span class="req-star">*</span></label>
+                <div class="radio-group" role="radiogroup" aria-label="Disability Status">
+                  <label class="radio-option"><input type="radio" name="disability" value="Yes" /> Yes</label>
+                  <label class="radio-option"><input type="radio" name="disability" value="No" checked /> No</label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>10. Number of Elderly Persons <span class="req-star">*</span></label>
+                <input name="elderlyCount" type="number" min="0" max="30" value="0" required />
+              </div>
+
+              <div class="field-group">
+                <label>11. Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="visRegPw" type="password" class="has-toggle" minlength="6" required placeholder="Min. 6 characters" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('visRegPw', this)">Show</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>12. Confirm Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="confirmPassword" id="visRegConfirmPw" type="password" class="has-toggle" minlength="6" required placeholder="Re-enter password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('visRegConfirmPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:18px;">
+              <button type="submit" id="visSignupBtn" class="btn btn-primary" style="width:100%;">Sign Up & Generate Visitor QR Code</button>
+            </div>
+          </form>
+
+          <!-- B. VISITOR LOGIN FORM -->
+          <form id="visitorLoginForm" class="form-panel" onsubmit="handleVisitorLogin(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group col-span-2">
+                <label>Mobile Number or Email Address <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#128273;</span>
+                  <input name="identifier" class="has-icon" required placeholder="Registered Mobile Number or Email" />
+                </div>
+              </div>
+
+              <div class="field-group col-span-2">
+                <label>Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="visLoginPw" type="password" class="has-toggle" required placeholder="Enter your password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('visLoginPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="handleForgotPassword()">Forgot Password?</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="switchAuthMode('VISITOR', 'signup')">New Visitor? Sign Up</button>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="submit" id="visLoginBtn" class="btn btn-primary" style="width:100%;">Login to Visitor Dashboard</button>
+            </div>
+            <p class="muted" style="margin-top:10px;">Demo Visitor: <code>9876543210</code> or <code>sita@example.com</code> / Password: <code>pass123</code></p>
+          </form>
+        </div>
+
+        <!-- SECTION 2: VOLUNTEER DETAILS -->
+        <div id="section-VOLUNTEER" class="role-section" style="display:none;">
+          <div class="portal-header">
+            <div class="portal-title-group">
+              <h2>Volunteer Details Portal</h2>
+              <p>Register as a Pushkaralu service volunteer or log in with your Volunteer ID.</p>
+            </div>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="volModeLogin" onclick="switchAuthMode('VOLUNTEER', 'login')">Volunteer Login</button>
+              <button type="button" class="mode-btn" id="volModeSignup" onclick="switchAuthMode('VOLUNTEER', 'signup')">Volunteer Registration</button>
+            </div>
+          </div>
+
+          <div id="volBanner" class="status-banner"></div>
+
+          <!-- B. VOLUNTEER LOGIN (DEFAULT FOR FAST SHIFT CHECK-IN) -->
+          <form id="volLoginForm" class="form-panel active" onsubmit="handleVolLogin(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group col-span-2">
+                <label>Volunteer ID <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#128179;</span>
+                  <input name="volId" class="has-icon" required placeholder="e.g., VOL-101" />
+                </div>
+              </div>
+
+              <div class="field-group col-span-2">
+                <label>Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="volLoginPw" type="password" class="has-toggle" required placeholder="Enter volunteer password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('volLoginPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="submit" id="volLoginBtn" class="btn btn-teal" style="width:100%;">Login to Volunteer Dashboard</button>
+            </div>
+            <p class="muted" style="margin-top:10px;">Your registered Name, Department, and Duty Shift are retrieved automatically upon login. Demo: <code>VOL-101</code> / <code>vol123</code></p>
+          </form>
+
+          <!-- A. VOLUNTEER REGISTRATION -->
+          <form id="volSignupForm" class="form-panel" onsubmit="handleVolRegister(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group">
+                <label>1. Volunteer ID <span class="req-star">*</span></label>
+                <input name="volId" required placeholder="e.g., VOL-205" />
+              </div>
+
+              <div class="field-group">
+                <label>2. Volunteer Name <span class="req-star">*</span></label>
+                <input name="name" required placeholder="Full Name" />
+              </div>
+
+              <div class="field-group">
+                <label>3. Mobile Number <span class="req-star">*</span></label>
+                <input name="phone" type="tel" required placeholder="10-digit mobile number" />
+              </div>
+
+              <div class="field-group">
+                <label>4. Department / Work Category <span class="req-star">*</span></label>
+                <select name="department" required>
+                  <option value="Medical Assistance">Medical Assistance</option>
+                  <option value="Wheelchair Assistance">Wheelchair Assistance</option>
+                  <option value="Missing Person Assistance">Missing Person Assistance</option>
+                  <option value="Child Safety">Child Safety</option>
+                  <option value="Emergency Response">Emergency Response</option>
+                  <option value="General Assistance">General Assistance</option>
+                  <option value="Information Desk">Information Desk</option>
+                  <option value="Translation Assistance">Translation Assistance</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label>5. Duty Shift <span class="req-star">*</span></label>
+                <select name="shift" required>
+                  <option>Morning Shift (06:00 AM - 02:00 PM)</option>
+                  <option>Afternoon Shift (02:00 PM - 10:00 PM)</option>
+                  <option>Night Shift (10:00 PM - 06:00 AM)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label>6. Assigned Location <span class="req-star">*</span></label>
+                <input name="location" required placeholder="e.g., Saraswathi Ghat, Rajahmundry" />
+              </div>
+
+              <div class="field-group">
+                <label>7. Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="volRegPw" type="password" class="has-toggle" minlength="6" required placeholder="Min. 6 characters" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('volRegPw', this)">Show</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>8. Confirm Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="confirmPassword" id="volRegConfirmPw" type="password" class="has-toggle" minlength="6" required placeholder="Re-enter password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('volRegConfirmPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="submit" id="volSignupBtn" class="btn btn-teal" style="width:100%;">Complete Volunteer Registration</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SECTION 3: GOVERNMENT OFFICIAL DETAILS -->
+        <div id="section-GOV" class="role-section" style="display:none;">
+          <div class="portal-header">
+            <div class="portal-title-group">
+              <h2>Government Official Details Portal</h2>
+              <p>Authorized access for East Godavari District Administration & Pushkaralu Officials.</p>
+            </div>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="govModeLogin" onclick="switchAuthMode('GOV', 'login')">Official Login</button>
+              <button type="button" class="mode-btn" id="govModeSignup" onclick="switchAuthMode('GOV', 'signup')">Official Registration</button>
+            </div>
+          </div>
+
+          <div id="govBanner" class="status-banner"></div>
+
+          <!-- B. GOVERNMENT OFFICIAL LOGIN -->
+          <form id="govLoginForm" class="form-panel active" onsubmit="handleGovLogin(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group col-span-2">
+                <label>Government Employee ID or Registered Email <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon">&#127963;</span>
+                  <input name="identifier" class="has-icon" required placeholder="e.g., GOV-EG-01 or nodal.eg@ap.gov.in" />
+                </div>
+              </div>
+
+              <div class="field-group col-span-2">
+                <label>Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="govLoginPw" type="password" class="has-toggle" required placeholder="Enter official password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('govLoginPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="submit" id="govLoginBtn" class="btn btn-primary" style="width:100%;">Verify & Access Government Dashboard</button>
+            </div>
+            <p class="muted" style="margin-top:10px;">Verified Demo Official: <code>GOV-EG-01</code> or <code>nodal.eg@ap.gov.in</code> / <code>gov123</code></p>
+          </form>
+
+          <!-- A. GOVERNMENT OFFICIAL REGISTRATION -->
+          <form id="govSignupForm" class="form-panel" onsubmit="handleGovRegister(event)" novalidate>
+            <div class="grid-form">
+              <div class="field-group">
+                <label>1. Government Official Name <span class="req-star">*</span></label>
+                <input name="name" required placeholder="Full Name & Honorific" />
+              </div>
+
+              <div class="field-group">
+                <label>2. Government Department <span class="req-star">*</span></label>
+                <select name="department" required>
+                  <option>District Administration</option>
+                  <option>Police Department</option>
+                  <option>Health Department</option>
+                  <option>Revenue Department</option>
+                  <option>Disaster Management</option>
+                  <option>Transport Department</option>
+                  <option>Sanitation Department</option>
+                  <option>Pushkaralu Event Management</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label>3. Official Role / Designation <span class="req-star">*</span></label>
+                <input name="role" required placeholder="e.g., Sector Magistrate / Nodal Officer" />
+              </div>
+
+              <div class="field-group">
+                <label>4. Government Employee ID <span class="req-star">*</span></label>
+                <input name="empId" required placeholder="e.g., GOV-EG-14" />
+              </div>
+
+              <div class="field-group">
+                <label>5. Mobile Number <span class="req-star">*</span></label>
+                <input name="phone" type="tel" required placeholder="10-digit official mobile" />
+              </div>
+
+              <div class="field-group">
+                <label>6. Email Address <span class="req-star">*</span></label>
+                <input name="email" type="email" required placeholder="official@ap.gov.in" />
+              </div>
+
+              <div class="field-group col-span-2">
+                <label>7. Assigned Location <span class="req-star">*</span></label>
+                <input name="location" required placeholder="e.g., Rajahmundry Central Command / Kotilingala Ghat" />
+              </div>
+
+              <div class="field-group">
+                <label>8. Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="password" id="govRegPw" type="password" class="has-toggle" minlength="6" required placeholder="Min. 6 characters" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('govRegPw', this)">Show</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>9. Confirm Password <span class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <input name="confirmPassword" id="govRegConfirmPw" type="password" class="has-toggle" minlength="6" required placeholder="Re-enter password" />
+                  <button type="button" class="pw-toggle" onclick="togglePw('govRegConfirmPw', this)">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="submit" id="govSignupBtn" class="btn btn-primary" style="width:100%;">Submit Official Registration for Verification</button>
+            </div>
+            <p class="muted" style="margin-top:8px;">New government accounts require administrator approval before dashboard access is granted.</p>
+          </form>
+        </div>
+
+        <!-- CONTEXTUAL PERMISSIONS NOTICE (NO UNNECESSARY UPFRONT PROMPTS) -->
+        <div class="perm-notice">
+          <strong>Privacy & Contextual Permissions:</strong> Location, Camera (QR Scanner), Media Upload (OCR), and Microphone (Voice Translator) are requested <em>only when you open those features</em> inside the dashboard—never during registration.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXISTING DASHBOARD SHELL (PRESERVED) -->
+  <section id="appShell" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <strong>GODAVARI PUSHKARALU</strong>
+        <small id="roleBadgeLabel">Portal</small>
+      </div>
+      <div id="sidebarMenu" style="display:flex; flex-direction:column; gap:5px; width:100%;"></div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <strong id="topbarTitle">Dashboard</strong>
+          <span class="muted" id="topbarSub" style="margin-left:8px;"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="badge b-blue" id="topSyncBadge">Online</span>
+          <span class="badge b-yellow" id="topAlertCount">Alerts: 0</span>
+          <span id="topUserName" style="font-weight:600; font-size:0.9rem;"></span>
+          <button class="btn btn-sm btn-outline" onclick="logoutUser()">Back / Logout</button>
+        </div>
+      </header>
+      <main class="content" id="dashboardContent"></main>
+    </div>
+  </section>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // --- DATABASE & SEED DATA (localStorage backed + SHA-256 password hashing) ---
+    const DB_KEY = "godavari_pushkaralu_db_v2";
+
+    const API_BASE = "http://localhost:4000";
+  let authToken = sessionStorage.getItem("gp_token") || "";
+
+  async function apiRequest(path, method = "GET", body = null) {
+  const headers = { "Content-Type": "application/json" };
+  if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : null
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+  }
+
+  async function syncStateFromBackend() {
+  if (!session || !authToken) return;
+  try {
+    if (session.role === "VISITOR") {
+      const [reqs, childData] = await Promise.all([
+        apiRequest("/api/emergency-requests"),
+        apiRequest("/api/child-safety")
+      ]);
+      db.emergencyRequests = reqs;
+      db.childLinks = childData.children;
+      db.loraNodes = childData.loraNodes;
+    } else if (session.role === "VOLUNTEER") {
+      const [reqs, ghats] = await Promise.all([
+        apiRequest("/api/emergency-requests"),
+        apiRequest("/api/ghats")
+      ]);
+      db.emergencyRequests = reqs;
+      db.ghats = ghats;
+    } else if (session.role === "GOV") {
+      const ov = await apiRequest("/api/gov/overview");
+      db.visitors = ov.visitors;
+      db.volunteers = ov.volunteers;
+      db.ghats = ov.ghats;
+      db.emergencyRequests = ov.emergencyRequests;
+      db.auditLogs = ov.auditLogs;
+    }
+  } catch (err) {
+    console.warn("Backend sync skipped:", err.message);
+  }
+}
+
+    async function hashPassword(plain) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode("GP_SALT_" + plain);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Fallback hash if opened in a non-secure context
+      let h = 0;
+      const s = "GP_SALT_" + plain;
+      for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+      return "h_" + Math.abs(h).toString(16);
+    }
+
+    const EAST_GODAVARI_FACILITIES = {
+      hotels: [
+        { id: "HTL-01", name: "Hotel Shelton Rajahmundry", rating: 4.3, lat: 17.0005, lng: 81.8040, address: "Tilak Road, Rajahmundry, East Godavari, AP", cost: "₹2,200 / night", phone: "0883-2448899", review: "Clean rooms close to main ghats." },
+        { id: "HTL-02", name: "River Bay Resort Kovvur", rating: 4.5, lat: 17.0150, lng: 81.7290, address: "Godavari Bund Road, Kovvur, East Godavari, AP", cost: "₹3,100 / night", phone: "0883-2491100", review: "Calm riverfront access and family stay." }
+      ],
+      restaurants: [
+        { id: "RST-01", name: "Godavari Ruchulu Tiffin & Meals", rating: 4.4, lat: 16.9985, lng: 81.7890, address: "Danavaipeta, Rajahmundry, East Godavari, AP", cost: "₹250 / person", foodType: "South Indian Veg Meals", phone: "0883-2421122", review: "Authentic Andhra meals and quick service." },
+        { id: "RST-02", name: "Annapurna Pure Veg Dining", rating: 4.2, lat: 17.0040, lng: 81.7775, address: "Main Road, Rajahmundry, East Godavari, AP", cost: "₹180 / person", foodType: "Satvik & Tiffins", phone: "0883-2435566", review: "Hygienic vegetarian options near transit." }
+      ],
+      temples: [
+        { id: "TMP-01", name: "Sri Markandeya Swamy Temple", lat: 17.0020, lng: 81.7740, address: "Pushkar Ghat Road, Rajahmundry, East Godavari, AP", timings: "05:00 AM - 12:30 PM, 04:00 PM - 08:30 PM", phone: "0883-2472211" },
+        { id: "TMP-02", name: "Kotilingeswara Swamy Temple", lat: 16.9990, lng: 81.7755, address: "Godavari Riverbank, Rajahmundry, East Godavari, AP", timings: "05:30 AM - 08:00 PM", phone: "0883-2473344" }
+      ],
+      hospitals: [
+        { id: "HSP-01", name: "Government General Hospital Rajahmundry", type: "Government Tertiary", lat: 17.0065, lng: 81.7820, address: "Hospital Road, Rajahmundry, East Godavari, AP", emergency: "108 / 0883-2474400", services: "24x7 Emergency, Trauma, ICU, Pharmacy" },
+        { id: "HSP-02", name: "Pushkar Speciality & Trauma Care", type: "Private Multi-Speciality", lat: 17.0012, lng: 81.7925, address: "Aryapuram, Rajahmundry, East Godavari, AP", emergency: "0883-2467788", services: "Emergency Care, Orthopedics, Diagnostics" }
+      ]
+    };
+
+    const initialDB = {
+      visitors: [
+        {
+          id: "VIS-1001", fullName: "Sita Mahalakshmi", phone: "9876543210", email: "sita@example.com",
+          district: "East Godavari", city: "Rajahmundry", state: "Andhra Pradesh",
+          groupSize: 4, visitDate: "2026-12-15", disability: "No", elderlyCount: 1,
+          passwordHash: "", demoPlain: "pass123", qrCode: "QR-VIS-1001", isInsideGhat: false
+        }
+      ],
+      volunteers: [
+        { id: "VOL-101", name: "Dr. Kiran Kumar", phone: "9000011111", category: "Medical Assistance", department: "Medical Department", shift: "Morning Shift (06:00 AM - 02:00 PM)", location: "Saraswathi Ghat", status: "Available", passwordHash: "", demoPlain: "vol123", activeReq: 0, completedReq: 4 },
+        { id: "VOL-102", name: "Prakash Rao", phone: "9000022222", category: "Wheelchair Assistance", department: "Wheelchair Department", shift: "Morning Shift (06:00 AM - 02:00 PM)", location: "Kotilingala Ghat", status: "Available", passwordHash: "", demoPlain: "vol123", activeReq: 0, completedReq: 6 },
+        { id: "VOL-103", name: "Meena Kumari", phone: "9000033333", category: "Child Safety", department: "Child Safety Department", shift: "Afternoon Shift (02:00 PM - 10:00 PM)", location: "Pushkar Ghat", status: "Busy", passwordHash: "", demoPlain: "vol123", activeReq: 1, completedReq: 5 }
+      ],
+      govOfficials: [
+        { empId: "GOV-EG-01", name: "K. Venkata Rao, IAS", department: "District Administration", role: "Pushkaralu Nodal Officer", phone: "9440011223", email: "nodal.eg@ap.gov.in", location: "Rajahmundry Central Command", passwordHash: "", demoPlain: "gov123", approved: true }
+      ],
+      childLinks: [],
+      loraNodes: [
+        {
+          wristbandId: "WB-LORA-01", childId: "CHD-501", childName: "Arjun", parentId: "VIS-1001",
+          connected: true, isDemoData: true, lat: 17.0018, lng: 81.7745,
+          lastSeen: new Date().toLocaleTimeString(), alert: "Normal"
+        }
+      ],
+      emergencyRequests: [],
+      ghats: [
+        { id: "GHAT-1", name: "Saraswathi Ghat", maxCap: 3000, occupancy: 1650, entry: 2400, exit: 750, warnPct: 75, critPct: 100 },
+        { id: "GHAT-2", name: "Kotilingala Ghat", maxCap: 2500, occupancy: 2150, entry: 3100, exit: 950, warnPct: 75, critPct: 100 },
+        { id: "GHAT-3", name: "Gowthami Ghat", maxCap: 2000, occupancy: 2120, entry: 2900, exit: 780, warnPct: 75, critPct: 100 }
+      ],
+      scanEvents: [],
+      notifications: [],
+      auditLogs: []
+    };
+
+    let db = null;
+    let session = null;
+    let qrScannerInstance = null;
+
+    async function initDatabase() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        db = JSON.parse(raw);
+        return;
+      }
+      db = structuredClone(initialDB);
+      for (const v of db.visitors) { v.passwordHash = await hashPassword(v.demoPlain); delete v.demoPlain; }
+      for (const vol of db.volunteers) { vol.passwordHash = await hashPassword(vol.demoPlain); delete vol.demoPlain; }
+      for (const g of db.govOfficials) { g.passwordHash = await hashPassword(g.demoPlain); delete g.demoPlain; }
+      saveDB();
+    }
+    initDatabase();
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function logAudit(role, actorId, action, details) {
+      db.auditLogs.unshift({
+        id: "AUD-" + Math.floor(100000 + Math.random() * 900000),
+        time: new Date().toLocaleString(),
+        role, actorId, action, details
+      });
+      saveDB();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3600);
+    }
+
+    function setBanner(id, type, html) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = "status-banner " + type;
+      el.innerHTML = html;
+    }
+
+    function clearBanners() {
+      ["visBanner", "volBanner", "govBanner"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.className = "status-banner"; el.innerHTML = ""; }
+      });
+    }
+
+    // --- FIRST PAGE NAVIGATION & FORM STATE PRESERVATION ---
+    function selectRoleSection(role) {
+      ["VISITOR", "VOLUNTEER", "GOV"].forEach((r) => {
+        document.getElementById("tab-" + r).classList.toggle("active", r === role);
+        document.getElementById("section-" + r).style.display = r === role ? "block" : "none";
+      });
+      // Re-trigger subtle entrance animation on card
+      const card = document.getElementById("activePortalCard");
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "slideFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
+    }
+
+    function switchAuthMode(role, mode) {
+      clearBanners();
+      if (role === "VISITOR") {
+        document.getElementById("visModeSignup").classList.toggle("active", mode === "signup");
+        document.getElementById("visModeLogin").classList.toggle("active", mode === "login");
+        document.getElementById("visitorSignupForm").classList.toggle("active", mode === "signup");
+        document.getElementById("visitorLoginForm").classList.toggle("active", mode === "login");
+      } else if (role === "VOLUNTEER") {
+        document.getElementById("volModeLogin").classList.toggle("active", mode === "login");
+        document.getElementById("volModeSignup").classList.toggle("active", mode === "signup");
+        document.getElementById("volLoginForm").classList.toggle("active", mode === "login");
+        document.getElementById("volSignupForm").classList.toggle("active", mode === "signup");
+      } else if (role === "GOV") {
+        document.getElementById("govModeLogin").classList.toggle("active", mode === "login");
+        document.getElementById("govModeSignup").classList.toggle("active", mode === "signup");
+        document.getElementById("govLoginForm").classList.toggle("active", mode === "login");
+        document.getElementById("govSignupForm").classList.toggle("active", mode === "signup");
+      }
+    }
+
+    function togglePw(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      const el = document.getElementById("netStatusBadge");
+      if (el) {
+        el.textContent = online ? "Online Mode" : "Offline Queue Mode";
+        el.className = "badge " + (online ? "b-green" : "b-yellow");
+      }
+      const topSync = document.getElementById("topSyncBadge");
+      if (topSync) {
+        topSync.textContent = online ? "Online" : "Offline Queue";
+        topSync.className = "badge " + (online ? "b-green" : "b-yellow");
+      }
+    }
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+    updateNetworkBadge();
+
+    // --- 2. VISITOR REGISTRATION & LOGIN ---
+async function handleVisitorSignup(e) {
+  e.preventDefault();
+  const btn = document.getElementById("visSignupBtn");
+  const f = new FormData(e.target);
+  const payload = Object.fromEntries(f.entries());
+
+  if (payload.password !== payload.confirmPassword) {
+    return setBanner("visBanner", "error", "Passwords do not match.");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Creating Account...";
+  try {
+    const data = await apiRequest("/api/auth/visitor/signup", "POST", payload);
+    authToken = data.token;
+    sessionStorage.setItem("gp_token", authToken);
+    setBanner("visBanner", "success", `Registered! Visitor ID: ${data.user.id}`);
+    setTimeout(() => openDashboard("VISITOR", data.user, "home"), 600);
+  } catch (err) {
+    setBanner("visBanner", "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sign Up & Generate Visitor QR Code";
+  }
+}
+
+    async function handleVisitorLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("visLoginBtn");
+  const f = new FormData(e.target);
+  const identifier = f.get("identifier").trim();
+  const password = f.get("password");
+
+  btn.disabled = true;
+  btn.textContent = "Authenticating...";
+  try {
+    const data = await apiRequest("/api/auth/visitor/login", "POST", { identifier, password });
+    authToken = data.token;
+    sessionStorage.setItem("gp_token", authToken);
+    openDashboard("VISITOR", data.user, "home");
+  } catch (err) {
+    setBanner("visBanner", "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Login to Visitor Dashboard";
+  }
+}
+
+    async function handleForgotPassword() {
+      await initDatabase();
+      const ident = prompt("Enter your registered Mobile Number or Email Address to reset your password:");
+      if (!ident) return;
+      const clean = ident.trim().toLowerCase();
+      const found = db.visitors.find((v) => (v.phone && v.phone.toLowerCase() === clean) || (v.email && v.email.toLowerCase() === clean));
+      if (!found) {
+        return setBanner("visBanner", "error", "No visitor account matched that mobile number or email.");
+      }
+      const newPw = prompt(`Account verified for ${found.fullName} (${found.id}). Enter your new password (min 6 chars):`);
+      if (!newPw || newPw.length < 6) {
+        return setBanner("visBanner", "error", "Password reset cancelled or too short (min 6 characters).");
+      }
+      found.passwordHash = await hashPassword(newPw);
+      saveDB();
+      logAudit("VISITOR", found.id, "PASSWORD_RESET", "Visitor password updated");
+      setBanner("visBanner", "success", "Password updated successfully. You may now log in.");
+    }
+
+    // --- 3. VOLUNTEER REGISTRATION & LOGIN ---
+    function mapVolunteerDept(workCategory) {
+      const map = {
+        "Medical Assistance": "Medical Department",
+        "Wheelchair Assistance": "Wheelchair Department",
+        "Missing Person Assistance": "Missing Person Department",
+        "Child Safety": "Child Safety Department",
+        "Emergency Response": "Emergency Response Department",
+        "General Assistance": "General Assistance Department",
+        "Information Desk": "General Assistance Department",
+        "Translation Assistance": "General Assistance Department"
+      };
+      return map[workCategory] || "General Assistance Department";
+    }
+// --- VOLUNTEER AUTH (BACKEND) ---
+async function handleVolRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById("volSignupBtn");
+  const f = new FormData(e.target);
+  const payload = Object.fromEntries(f.entries());
+
+  if (payload.password !== payload.confirmPassword || payload.password.length < 6) {
+    return setBanner("volBanner", "error", "Passwords must match and be at least 6 characters.");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Verifying & Registering...";
+  try {
+    const data = await apiRequest("/api/auth/volunteer/register", "POST", payload);
+    authToken = data.token;
+    sessionStorage.setItem("gp_token", authToken);
+    setBanner("volBanner", "success", `Volunteer ${data.user.id} verified! Redirecting...`);
+    setTimeout(() => openDashboard("VOLUNTEER", data.user, "home"), 600);
+  } catch (err) {
+    setBanner("volBanner", "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Complete Volunteer Registration";
+  }
+}
+
+async function handleVolLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("volLoginBtn");
+  const f = new FormData(e.target);
+  btn.disabled = true;
+  btn.textContent = "Verifying Volunteer ID...";
+  try {
+    const data = await apiRequest("/api/auth/volunteer/login", "POST", {
+      volId: f.get("volId").trim(),
+      password: f.get("password")
+    });
+    authToken = data.token;
+    sessionStorage.setItem("gp_token", authToken);
+    openDashboard("VOLUNTEER", data.user, "home");
+  } catch (err) {
+    setBanner("volBanner", "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Login to Volunteer Dashboard";
+  }
+}
+
+// --- GOVERNMENT OFFICIAL AUTH (BACKEND) ---
+async function handleGovRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById("govSignupBtn");
+  const f = new FormData(e.target);
+  const payload = Object.fromEntries(f.entries());
+
+  if (payload.password !== payload.confirmPassword || payload.password.length < 6) {
+    return setBanner("govBanner", "error", "Passwords must match and be at least 6 characters.");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Submitting Credentials...";
+  try {
+    const data = await apiRequest("/api/auth/gov/register", "POST", payload);
+    e.target.reset();
+    switchAuthMode("GOV", "login");
+    setBanner(
+      "govBanner",
+      "info",
+      `Registration recorded for <strong>${esc(payload.name)}</strong> (${data.empId}). Status: <strong>Pending Administrator Approval</strong>. <button type="button" class="btn btn-sm btn-teal" style="margin-left:8px;" onclick="approveGovAccount('${data.empId}')">Simulate Admin Approval</button>`
+    );
+  } catch (err) {
+    setBanner("govBanner", "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Official Registration for Verification";
+  }
+}
+
+async function approveGovAccount(empId) {
+  try {
+    await apiRequest(`/api/gov/officials/${encodeURIComponent(empId)}/approve`, "POST");
+    setBanner("govBanner", "success", `Official <strong>${empId}</strong> approved. You may now log in.`);
+  } catch (err) {
+    setBanner("govBanner", "error", err.message);
+  }
+}
+
+async function handleGovLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("govLoginBtn");
+  const f = new FormData(e.target);
+  btn.disabled = true;
+  btn.textContent = "Verifying Official Credentials...";
+  try {
+    const data = await apiRequest("/api/auth/gov/login", "POST", {
+      identifier: f.get("identifier").trim(),
+      password: f.get("password")
+    });
+    authToken = data.token;
+    sessionStorage.setItem("gp_token", authToken);
+    openDashboard("GOV", data.user, "home");
+  } catch (err) {
+    if (err.message.includes("approval")) {
+      const idGuess = f.get("identifier").trim().toUpperCase();
+      setBanner("govBanner", "error", `${err.message}. <button type="button" class="btn btn-sm btn-teal" style="margin-left:8px;" onclick="approveGovAccount('${idGuess}')">Simulate Admin Approval</button>`);
+    } else {
+      setBanner("govBanner", "error", err.message);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Verify & Access Government Dashboard";
+  }
+}
+    // --- CONTEXTUAL PERMISSIONS (UNCHANGED) ---
+    async function requestContextualPermission(type) {
+      if (type === "location") {
+        return new Promise((resolve) => {
+          if (!navigator.geolocation) return resolve({ ok: false, msg: "Geolocation not supported." });
+          showToast("Requesting location access for nearby guidance/emergency...");
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ ok: true, lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve({ ok: false, msg: "Location permission denied. Using East Godavari reference point." })
+          );
+        });
+      }
+      if (type === "microphone") {
+        try {
+          showToast("Requesting microphone access for voice translation...");
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+          return { ok: true };
+        } catch {
+          return { ok: false, msg: "Microphone permission declined." };
+        }
+      }
+      if (type === "camera") {
+        try {
+          showToast("Requesting camera access for QR / image scan...");
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          stream.getTracks().forEach((t) => t.stop());
+          return { ok: true };
+        } catch {
+          return { ok: false, msg: "Camera permission declined." };
+        }
+      }
+    }
+
+    // --- EXISTING DASHBOARD ROUTING & MODULES (PRESERVED) ---
+    const MENUS = {
+      VISITOR: [
+        ["home", "1. Dashboard / Home"],
+        ["profile", "2. My Profile"],
+        ["qr", "3. My QR Code"],
+        ["child", "4. Child Safety & Wristband"],
+        ["emergency", "5. Emergency & Helpline"],
+        ["translator", "6. AI Translator"],
+        ["facilities", "7. Accommodation & Facilities"],
+        ["help", "8. Help and Support"]
+      ],
+      VOLUNTEER: [
+        ["home", "1. Dashboard"],
+        ["profile", "2. My Profile"],
+        ["all_depts", "3. All Departments"],
+        ["dept_medical", "4. Medical Department"],
+        ["dept_wheelchair", "5. Wheelchair Department"],
+        ["dept_missing", "6. Missing Person Dept."],
+        ["dept_child", "7. Child Safety Dept."],
+        ["dept_emergency", "8. Emergency Response Dept."],
+        ["dept_general", "9. General Assistance Dept."],
+        ["my_reqs", "10. My Requests"],
+        ["notifications", "11. Notifications"],
+        ["comm", "12. Communication"]
+      ],
+      GOV: [
+        ["home", "1. Dashboard"],
+        ["visitors", "2. Registered Visitors"],
+        ["volunteers", "3. Volunteer Management"],
+        ["departments", "4. Department Management"],
+        ["missing_reports", "5. Missing Person Reports"],
+        ["emergency_reports", "6. Emergency Reports"],
+        ["crowd", "7. Crowd Management"],
+        ["ghats", "8. Ghat Monitoring"],
+        ["accommodations", "9. Accommodation Info"],
+        ["analytics", "10. Reports & Analytics"]
+      ]
+    };
+
+    function openDashboard(role, user, activeTab) {
+      stopScanner();
+      session = { role, user, activeTab };
+      document.getElementById("landingView").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+
+      const roleLabel = role === "VISITOR" ? "Visitor Portal" : role === "VOLUNTEER" ? "Volunteer Portal" : "Government Official Portal";
+      document.getElementById("roleBadgeLabel").textContent = roleLabel;
+      document.getElementById("topUserName").textContent = `${user.fullName || user.name} (${user.id || user.empId})`;
+
+      const visibleAlerts = db.notifications.filter((n) => {
+        if (role === "GOV") return true;
+        if (n.audience === "GOV_ONLY") return false;
+        if (role === "VOLUNTEER") return n.audience === "VOLUNTEER" || n.dept === user.department;
+        return n.visitorId === user.id;
+      });
+      document.getElementById("topAlertCount").textContent = `Alerts: ${visibleAlerts.length}`;
+
+      const menuEl = document.getElementById("sidebarMenu");
+      menuEl.innerHTML = MENUS[role]
+        .map(([key, label]) => `<button class="nav-btn ${activeTab === key ? "active" : ""}" onclick="switchTab('${key}')">${label}</button>`)
+        .join("");
+
+      const currentItem = MENUS[role].find(([k]) => k === activeTab);
+      document.getElementById("topbarTitle").textContent = currentItem ? currentItem[1] : "Dashboard";
+      document.getElementById("topbarSub").textContent = "East Godavari, Andhra Pradesh";
+
+      renderTabContent();
+    }
+
+    function switchTab(tab) {
+      if (!session) return;
+      openDashboard(session.role, session.user, tab);
+    }
+
+    async function renderTabContent() {
+  await syncStateFromBackend();
+  const el = document.getElementById("dashboardContent");
+  if (session.role === "VISITOR") return renderVisitorTab(el, session.activeTab, session.user);
+  if (session.role === "VOLUNTEER") return renderVolunteerTab(el, session.activeTab, session.user);
+  return renderGovTab(el, session.activeTab, session.user);
+}
+
+    // --- VISITOR DASHBOARD ---
+    function renderVisitorTab(el, tab, v) {
+      const myReqs = db.emergencyRequests.filter((r) => r.visitorId === v.id);
+      const myChildren = db.childLinks.filter((c) => c.parentId === v.id);
+      const showWheelchair = Number(v.elderlyCount) >= 1 || v.disability === "Yes";
+
+      if (tab === "home") {
+        el.innerHTML = `
+          <div class="card tint" style="margin-bottom:16px;">
+            <h2>Welcome to Godavari Pushkaralu!</h2>
+            <p>Namaste <strong>${esc(v.fullName)}</strong> — Visitor ID: <strong>${v.id}</strong> | Group Size: <strong>${v.groupSize}</strong> | Visit Date: <strong>${v.visitDate}</strong></p>
+          </div>
+          <div class="grid-3">
+            <div class="card"><h3>My QR Code</h3><div class="stat-num">${v.qrCode}</div><button class="btn btn-sm btn-primary" onclick="switchTab('qr')">View & Scan QR</button></div>
+            <div class="card"><h3>Linked Children</h3><div class="stat-num">${myChildren.length}</div><button class="btn btn-sm btn-teal" onclick="switchTab('child')">Child Safety & LoRa</button></div>
+            <div class="card"><h3>Emergency Requests</h3><div class="stat-num">${myReqs.length}</div><button class="btn btn-sm btn-danger" onclick="switchTab('emergency')">Helpline Desk</button></div>
+          </div>`;
+        return;
+      }
+
+      if (tab === "profile") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>My Profile (Private Account)</h2>
+            <p class="muted">Only your own personal registration data is displayed.</p>
+            <table>
+              <tr><th>Visitor ID</th><td>${v.id}</td><th>Name</th><td>${esc(v.fullName)}</td></tr>
+              <tr><th>Phone</th><td>${esc(v.phone || "Not provided")}</td><th>Email</th><td>${esc(v.email || "Not provided")}</td></tr>
+              <tr><th>District</th><td>${esc(v.district)}</td><th>City / State</th><td>${esc(v.city)}, ${esc(v.state)}</td></tr>
+              <tr><th>Visiting Date</th><td>${v.visitDate}</td><th>Total Visitors</th><td>${v.groupSize}</td></tr>
+              <tr><th>Disability Status</th><td>${v.disability}</td><th>Elderly Persons</th><td>${v.elderlyCount}</td></tr>
+              <tr><th>Visitor QR Payload</th><td><code>${v.qrCode}</code></td><th>Ghat Entry State</th><td>${v.isInsideGhat ? "Inside Ghat" : "Outside / Not Entered"}</td></tr>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "qr") {
+        el.innerHTML = `
+          <div class="grid-2">
+            <div class="card" style="text-align:center;">
+              <h2>My Visitor QR Code</h2>
+              <p class="muted">Payload: <strong>${v.qrCode}</strong></p>
+              <canvas id="visitorQrCanvas" style="margin:14px auto;"></canvas>
+              <div class="btn-row" style="justify-content:center;">
+                <button class="btn btn-primary" onclick="downloadQr('visitorQrCanvas', '${v.qrCode}.png')">Download QR Code</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Scan QR Code</h2>
+              <p class="muted">Camera permission is requested only when starting the scanner.</p>
+              <div class="btn-row">
+                <button class="btn btn-teal" onclick="startQrScanner('qr-reader', (txt)=> handleScannedQr(txt))">Start Camera Scanner</button>
+                <button class="btn btn-outline" onclick="stopScanner()">Stop</button>
+              </div>
+              <div id="qr-reader" style="margin-top:12px;"></div>
+              <label>Or Enter / Simulate QR Code Value</label>
+              <div style="display:flex; gap:8px;">
+                <input id="manualQrInput" placeholder="e.g. WB-LORA-02 or QR-VIS-1001" />
+                <button class="btn btn-aqua" onclick="handleScannedQr(document.getElementById('manualQrInput').value)">Process</button>
+              </div>
+              <p id="scanResultBox" class="muted" style="margin-top:10px;"></p>
+            </div>
+          </div>`;
+        QRCode.toCanvas(document.getElementById("visitorQrCanvas"), JSON.stringify({ visitorId: v.id, qr: v.qrCode }), { width: 190 });
+        return;
+      }
+
+      if (tab === "child") {
+        const linkedHtml = myChildren.map((c) => {
+          const lora = db.loraNodes.find((n) => n.wristbandId === c.wristbandId) || {
+            connected: false, isDemoData: true, lat: 17.001, lng: 81.775, lastSeen: "No telemetry yet", alert: "Offline / Unlinked Gateway"
+          };
+          return `
+            <div class="card tint">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>${esc(c.childName)} (${c.childId})</h3>
+                <span class="badge ${lora.connected ? "b-green" : "b-yellow"}">${lora.connected ? "LoRa Connected" : "Offline / Pending"}</span>
+              </div>
+              <p class="muted">Wristband ID: <strong>${c.wristbandId}</strong> | Parent ID: <strong>${v.id}</strong></p>
+              <p style="margin-top:6px;">Last Known Location: <strong>${lora.lat.toFixed(4)}, ${lora.lng.toFixed(4)}</strong> (East Godavari)</p>
+              <p class="muted">Last Update: ${lora.lastSeen} | Safety Status: <strong>${lora.alert}</strong></p>
+              <p class="muted" style="margin-top:4px;"><em>${lora.isDemoData ? "Clearly Labelled Demo Telemetry (No live physical hardware attached). QR identifies/links wristband; live tracking requires GPS + LoRa gateway + backend." : "Live LoRa Gateway Telemetry"}</em></p>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-outline" onclick="simulateLoraPacket('${c.wristbandId}')">Simulate LoRa Packet (Demo)</button>
+                <button class="btn btn-sm btn-danger" onclick="triggerChildSafetyAlert('${c.childId}', '${c.wristbandId}')">Send Safety Alert</button>
+              </div>
+            </div>`;
+        }).join("") || `<p class="muted">No child wristbands linked yet.</p>`;
+
+        el.innerHTML = `
+          <div class="card" style="margin-bottom:16px;">
+            <h2>Child Safety & Wristband Linking</h2>
+            <p class="muted">Flow: <code>Child Wristband → GPS → LoRa Module → LoRa Gateway → Backend → Parent App</code> (with offline SQLite/local queue sync). QR scans link the wristband ID; they do not stream live GPS by themselves.</p>
+            <form onsubmit="handleLinkWristband(event)" class="row-2" style="margin-top:10px;">
+              <div>
+                <label>Child Name *</label>
+                <input name="childName" required placeholder="Karthik" />
+              </div>
+              <div>
+                <label>Wristband QR / ID *</label>
+                <input name="wristbandId" id="wristbandInput" required placeholder="WB-LORA-02" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Link Wristband to Account</button>
+              </div>
+              <div>
+                <button type="button" class="btn btn-teal" onclick="startQrScanner('child-qr-reader', (t)=>{ document.getElementById('wristbandInput').value=t; showToast('Scanned wristband: '+t); })">Scan Wristband QR</button>
+              </div>
+            </form>
+            <div id="child-qr-reader" style="margin-top:10px;"></div>
+          </div>
+          <h3>Linked Children & Location Status</h3>
+          <div class="grid-2" style="margin-top:10px;">${linkedHtml}</div>`;
+        return;
+      }
+
+      if (tab === "emergency") {
+        el.innerHTML = `
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <h2>Emergency & Helpline Desk</h2>
+              <a href="tel:112" class="btn btn-danger">Emergency Call: 112 (Medical / Rescue: 108)</a>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-danger" onclick="showEmergencyForm('MEDICAL')">Medical Help</button>
+              ${showWheelchair
+                ? `<button class="btn btn-primary" onclick="showEmergencyForm('WHEELCHAIR')">Wheelchair Assistance</button>`
+                : `<span class="badge b-blue">Wheelchair option hidden (no elderly >= 1 or disability = Yes)</span>`}
+            </div>
+            <div id="emergencyFormContainer" style="margin-top:14px;"></div>
+          </div>
+          <div class="card">
+            <h3>My Submitted Requests & Live Volunteer Responses</h3>
+            <table>
+              <thead><tr><th>Req ID</th><th>Category</th><th>Description</th><th>Status</th><th>Volunteer Response</th></tr></thead>
+              <tbody>
+                ${myReqs.map((r) => `
+                  <tr>
+                    <td>${r.id}</td>
+                    <td>${r.type}</td>
+                    <td>${esc(r.description)}</td>
+                    <td><span class="badge ${r.status === "Completed" ? "b-green" : r.status === "Rejected" ? "b-red" : "b-yellow"}">${r.status}</span></td>
+                    <td>${esc(r.volunteerResponse || "Awaiting volunteer")}</td>
+                  </tr>`).join("") || `<tr><td colspan="5" class="muted">No requests submitted yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+        showEmergencyForm("MEDICAL");
+        return;
+      }
+
+      if (tab === "translator") {
+        const langs = ["Telugu", "English", "Hindi", "Tamil", "Kannada", "Malayalam", "Marathi", "Bengali", "Gujarati", "Urdu", "Odia"];
+        el.innerHTML = `
+          <div class="card">
+            <h2>AI Multilingual Translator (Text, Voice & OCR Image)</h2>
+            <p class="muted">Configured for backend API proxy (/api/translate) so provider keys never sit in frontend code, with local/offline fallback.</p>
+            <div class="row-2">
+              <div>
+                <label>1. Source Language</label>
+                <select id="srcLang">${langs.map((l) => `<option ${l === "Telugu" ? "selected" : ""}>${l}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label>2. Target Language</label>
+                <select id="tgtLang">${langs.map((l) => `<option ${l === "English" ? "selected" : ""}>${l}</option>`).join("")}</select>
+              </div>
+            </div>
+            <label>3. Text Input</label>
+            <textarea id="transInput" placeholder="Type text or use voice / image OCR below..."></textarea>
+            <div class="row-2">
+              <div>
+                <label>4. Image Upload (OCR Text Extraction)</label>
+                <input type="file" accept="image/*" onchange="handleImageOcr(event)" />
+              </div>
+              <div>
+                <label>5. Voice Recording (Speech-to-Text)</label>
+                <button type="button" class="btn btn-aqua" style="margin-top:4px;" onclick="startVoiceInput()">Record Voice (STT)</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="runTranslation()">6. Translate</button>
+              <button type="button" class="btn btn-outline" onclick="copyTranslation()">8. Copy Translation</button>
+              <button type="button" class="btn btn-teal" onclick="speakTranslation()">9. Listen to Translation (TTS)</button>
+            </div>
+            <label>7. Translated Output</label>
+            <textarea id="transOutput" readonly placeholder="Translated output appears here..."></textarea>
+          </div>`;
+        return;
+      }
+
+      if (tab === "facilities") {
+        renderFacilitiesView(el, v);
+        return;
+      }
+
+      if (tab === "help") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Help and Support</h2>
+            <p>For pilgrim assistance at East Godavari ghats, use the Emergency Desk or contact the District Control Room.</p>
+            <ul style="margin:12px 0 0 20px; line-height:1.8;">
+              <li>Integrated Emergency Helpline: <strong>112</strong> | Ambulance: <strong>108</strong></li>
+              <li>Lost & Found / Child Safety Desk: <strong>Pushkar Ghat Sector Control</strong></li>
+              <li>Offline Mode: Queued actions synchronize automatically once internet connectivity returns.</li>
+            </ul>
+          </div>`;
+      }
+    }
+
+    function showEmergencyForm(type) {
+      const v = session.user;
+      const box = document.getElementById("emergencyFormContainer");
+      if (!box) return;
+      if (type === "WHEELCHAIR") {
+        box.innerHTML = `
+          <form onsubmit="submitEmergencyRequest(event, 'WHEELCHAIR')" class="card tint">
+            <h3>Wheelchair Assistance Request Form</h3>
+            <div class="row-2">
+              <div><label>Visitor Name</label><input value="${esc(v.fullName)}" readonly /></div>
+              <div><label>Visitor ID</label><input value="${v.id}" readonly /></div>
+            </div>
+            <label>Number of Persons Requiring Assistance *</label>
+            <input name="count" type="number" min="1" value="${Math.max(1, Number(v.elderlyCount) || 1)}" required />
+            <label>Current GPS Location *</label>
+            <div style="display:flex; gap:8px;">
+              <input name="gps" id="emergGps" required placeholder="Click Fetch GPS or enter coordinates" />
+              <button type="button" class="btn btn-aqua" onclick="fillEmergGps()">Get GPS</button>
+            </div>
+            <label>Assistance Description *</label>
+            <textarea name="description" required placeholder="Describe mobility / boarding assistance needed"></textarea>
+            <label>Additional Message</label>
+            <input name="notes" placeholder="Optional landmark or notes" />
+            <div class="btn-row"><button type="submit" class="btn btn-primary">REQUEST WHEELCHAIR</button></div>
+          </form>`;
+      } else {
+        box.innerHTML = `
+          <form onsubmit="submitEmergencyRequest(event, 'MEDICAL')" class="card tint">
+            <h3>Medical Help Request Form</h3>
+            <div class="row-2">
+              <div><label>Visitor Name</label><input value="${esc(v.fullName)}" readonly /></div>
+              <div><label>Visitor ID</label><input value="${v.id}" readonly /></div>
+            </div>
+            <label>Medical Problem Category *</label>
+            <select name="category" required>
+              <option>Heatstroke / Dehydration</option>
+              <option>Fever / Dizziness</option>
+              <option>Injury / Slip & Fall</option>
+              <option>Chest Pain / Breathing Issue</option>
+              <option>Other Medical Emergency</option>
+            </select>
+            <label>Description of the Problem *</label>
+            <textarea name="description" required placeholder="Describe symptoms and urgency"></textarea>
+            <label>Current GPS Location *</label>
+            <div style="display:flex; gap:8px;">
+              <input name="gps" id="emergGps" required placeholder="Click Fetch GPS or enter coordinates" />
+              <button type="button" class="btn btn-aqua" onclick="fillEmergGps()">Get GPS</button>
+            </div>
+            <label>Additional Message</label>
+            <input name="notes" placeholder="Optional notes" />
+            <div class="btn-row"><button type="submit" class="btn btn-danger">REQUEST MEDICAL HELP</button></div>
+          </form>`;
+      }
+    }
+
+    async function fillEmergGps() {
+      const res = await requestContextualPermission("location");
+      const inp = document.getElementById("emergGps");
+      if (!inp) return;
+      inp.value = res.ok ? `${res.lat.toFixed(5)}, ${res.lng.toFixed(5)}` : "17.00050, 81.80400 (Rajahmundry Ref)";
+      if (!res.ok) showToast(res.msg);
+    }
+
+   async function submitEmergencyRequest(e, type) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    const created = await apiRequest("/api/emergency-requests", "POST", {
+      type,
+      count: f.get("count") || 1,
+      category: f.get("category") || "Wheelchair Mobility",
+      description: f.get("description").trim(),
+      gps: f.get("gps").trim(),
+      notes: f.get("notes").trim()
+    });
+    showToast(`${type} request ${created.id} sent to ${created.department}!`);
+    renderTabContent();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+   async function handleLinkWristband(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    const linked = await apiRequest("/api/child-safety/link", "POST", {
+      childName: f.get("childName").trim(),
+      wristbandId: f.get("wristbandId").trim()
+    });
+    showToast(`Linked ${linked.childName} (${linked.wristbandId})`);
+    renderTabContent();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function simulateLoraPacket(wristbandId) {
+  try {
+    await apiRequest("/api/lora/telemetry", "POST", {
+      wristbandId,
+      lat: 16.998 + Math.random() * 0.012,
+      lng: 81.772 + Math.random() * 0.025,
+      alert: "Safe Zone (Demo)",
+      isDemoData: true
+    });
+    showToast(`Simulated LoRa gateway update for ${wristbandId}`);
+    renderTabContent();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+    function triggerChildSafetyAlert(childId, wristbandId) {
+      db.notifications.unshift({
+        id: "NTF-" + Date.now(),
+        audience: "VOLUNTEER",
+        dept: "Child Safety Department",
+        visitorId: session.user.id,
+        text: `Child Safety Alert: ${childId} (${wristbandId}) reported by Parent ${session.user.id}`
+      });
+      saveDB();
+      showToast("Child Safety alert dispatched to Child Safety Department.");
+    }
+
+    // --- QR SCANNER & HANDLER ---
+    async function startQrScanner(containerId, onScanCallback) {
+      const perm = await requestContextualPermission("camera");
+      if (!perm.ok) return showToast(perm.msg);
+      stopScanner();
+      qrScannerInstance = new Html5Qrcode(containerId);
+      try {
+        await qrScannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 200 },
+          (decodedText) => {
+            onScanCallback(decodedText);
+            stopScanner();
+          },
+          () => {}
+        );
+      } catch {
+        showToast("Unable to start camera scanner on this device.");
+      }
+    }
+
+    function stopScanner() {
+      if (qrScannerInstance) {
+        qrScannerInstance.stop().catch(() => {}).finally(() => { qrScannerInstance = null; });
+      }
+    }
+
+    function downloadQr(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function handleScannedQr(rawText) {
+      const val = (rawText || "").trim();
+      if (!val) return;
+      const box = document.getElementById("scanResultBox");
+      if (box) box.textContent = `Scanned QR: ${val} (Verified at ${new Date().toLocaleTimeString()})`;
+      showToast(`QR processed: ${val}`);
+    }
+
+    // --- TRANSLATOR ---
+    async function startVoiceInput() {
+      const perm = await requestContextualPermission("microphone");
+      if (!perm.ok) return showToast(perm.msg);
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast("Speech recognition not supported in this browser; type text instead.");
+      const rec = new SpeechRec();
+      rec.lang = "en-IN";
+      rec.onresult = (ev) => {
+        document.getElementById("transInput").value = ev.results[0][0].transcript;
+        showToast("Voice captured.");
+      };
+      rec.start();
+    }
+
+    async function handleImageOcr(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast("Extracting text via OCR...");
+      try {
+        const res = await Tesseract.recognize(file, "eng");
+        document.getElementById("transInput").value = (res.data.text || "").trim();
+        showToast("OCR text extracted.");
+      } catch {
+        showToast("OCR failed; please enter text manually.");
+      }
+    }
+
+async function runTranslation() {
+  const src = document.getElementById("srcLang").value;
+  const tgt = document.getElementById("tgtLang").value;
+  const text = document.getElementById("transInput").value.trim();
+  if (!text) return showToast("Enter or capture text first.");
+  try {
+    const data = await apiRequest("/api/translate", "POST", { source: src, target: tgt, text });
+    document.getElementById("transOutput").value = data.translatedText;
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+    function copyTranslation() {
+      const out = document.getElementById("transOutput").value;
+      if (!out) return;
+      navigator.clipboard?.writeText(out);
+      showToast("Copied translation.");
+    }
+
+    function speakTranslation() {
+      const out = document.getElementById("transOutput").value;
+      if (!out || !window.speechSynthesis) return showToast("Nothing to read aloud.");
+      const utter = new SpeechSynthesisUtterance(out);
+      window.speechSynthesis.speak(utter);
+    }
+
+    // --- EAST GODAVARI FACILITIES ---
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+    }
+
+    async function renderFacilitiesView(el) {
+      const loc = await requestContextualPermission("location");
+      const baseLat = loc.ok ? loc.lat : 17.0005;
+      const baseLng = loc.ok ? loc.lng : 81.8040;
+
+      el.innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h2>Nearby Facilities and Accommodation (East Godavari District, AP Only)</h2>
+          <p class="muted">Reference GPS: ${baseLat.toFixed(4)}, ${baseLng.toFixed(4)} (${loc.ok ? "Live GPS" : "Rajahmundry Reference"})</p>
+          <div class="row-2" style="margin-top:8px;">
+            <div>
+              <label>Category</label>
+              <select id="facCat" onchange="drawFacilityCards(${baseLat}, ${baseLng})">
+                <option value="hotels">1. Hotels</option>
+                <option value="restaurants">2. Restaurants</option>
+                <option value="temples">3. Temples</option>
+                <option value="hospitals">4. Hospitals</option>
+              </select>
+            </div>
+            <div>
+              <label>Search Name or Area</label>
+              <input id="facSearch" oninput="drawFacilityCards(${baseLat}, ${baseLng})" placeholder="Search in East Godavari..." />
+            </div>
+          </div>
+        </div>
+        <div id="facCardsGrid" class="grid-2"></div>`;
+      drawFacilityCards(baseLat, baseLng);
+    }
+
+    function drawFacilityCards(baseLat, baseLng) {
+      const cat = document.getElementById("facCat").value;
+      const q = (document.getElementById("facSearch").value || "").toLowerCase();
+      const list = (EAST_GODAVARI_FACILITIES[cat] || []).filter(
+        (item) => item.name.toLowerCase().includes(q) || item.address.toLowerCase().includes(q)
+      );
+      const grid = document.getElementById("facCardsGrid");
+      grid.innerHTML = list.map((f) => {
+        const dist = haversineKm(baseLat, baseLng, f.lat, f.lng);
+        return `
+          <div class="card">
+            <h3>${esc(f.name)}</h3>
+            <p class="muted">${esc(f.address)}</p>
+            <p style="margin-top:6px;"><strong>Distance:</strong> ${dist} km | ${f.rating ? `<strong>Rating:</strong> ${f.rating}/5` : ""} ${f.cost ? `| <strong>Est. Cost:</strong> ${f.cost}` : ""}</p>
+            ${f.foodType ? `<p class="muted">Food Category: ${esc(f.foodType)}</p>` : ""}
+            ${f.timings ? `<p class="muted">Timings: ${esc(f.timings)}</p>` : ""}
+            ${f.type ? `<p class="muted">Type: ${esc(f.type)} | Services: ${esc(f.services)}</p>` : ""}
+            <p class="muted">Contact: ${esc(f.phone || f.emergency || "")}</p>
+            ${f.review ? `<p style="margin-top:6px;"><em>“${esc(f.review)}”</em></p>` : ""}
+            <div class="btn-row">
+              <a class="btn btn-sm btn-primary" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}">Directions</a>
+            </div>
+          </div>`;
+      }).join("") || `<p class="muted">No matching East Godavari facilities found.</p>`;
+    }
+
+    // --- VOLUNTEER DASHBOARD ---
+    function renderVolunteerTab(el, tab, vol) {
+      const depts = [
+        "Medical Department", "Wheelchair Department", "Missing Person Department",
+        "Child Safety Department", "Emergency Response Department", "General Assistance Department"
+      ];
+
+      if (tab === "home") {
+        const pendingCount = db.emergencyRequests.filter((r) => r.status === "Pending").length;
+        el.innerHTML = `
+          <div class="grid-3">
+            <div class="card"><h3>My Department</h3><div class="stat-num" style="font-size:1.2rem;">${esc(vol.department)}</div><span class="badge b-green">${vol.status}</span></div>
+            <div class="card"><h3>Pending Requests</h3><div class="stat-num">${pendingCount}</div><button class="btn btn-sm btn-primary" onclick="switchTab('my_reqs')">Manage Requests</button></div>
+            <div class="card"><h3>Completed Tasks</h3><div class="stat-num">${vol.completedReq || 0}</div></div>
+          </div>`;
+        return;
+      }
+
+      if (tab === "profile") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Volunteer Profile</h2>
+            <table>
+              <tr><th>Volunteer ID</th><td>${vol.id}</td><th>Name</th><td>${esc(vol.name)}</td></tr>
+              <tr><th>Category</th><td>${esc(vol.category)}</td><th>Department</th><td>${esc(vol.department)}</td></tr>
+              <tr><th>Duty Shift</th><td>${esc(vol.shift)}</td><th>Assigned Location</th><td>${esc(vol.location)}</td></tr>
+              <tr><th>Status</th><td>${vol.status}</td><th>Contact</th><td>${esc(vol.phone)}</td></tr>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "all_depts" || tab.startsWith("dept_")) {
+        const mapSlug = {
+          dept_medical: "Medical Department",
+          dept_wheelchair: "Wheelchair Department",
+          dept_missing: "Missing Person Department",
+          dept_child: "Child Safety Department",
+          dept_emergency: "Emergency Response Department",
+          dept_general: "General Assistance Department"
+        };
+        const selectedDepts = tab === "all_depts" ? depts : [mapSlug[tab]];
+
+        el.innerHTML = selectedDepts.map((dName) => {
+          const members = db.volunteers.filter((x) => x.department === dName);
+          const avail = members.filter((x) => x.status === "Available").length;
+          const busy = members.length - avail;
+          const deptReqs = db.emergencyRequests.filter((r) => r.department === dName);
+          const pending = deptReqs.filter((r) => r.status === "Pending").length;
+          const accepted = deptReqs.filter((r) => r.status === "Accepted" || r.status === "Wheelchair Dispatched").length;
+          const completed = deptReqs.filter((r) => r.status === "Completed").length;
+
+          return `
+            <div class="card" style="margin-bottom:16px;">
+              <h2>${dName}</h2>
+              <div class="grid-2">
+                <div>
+                  <h3>Department Workload Bar Chart</h3>
+                  ${barChartItem("Total Volunteers", members.length, Math.max(10, members.length))}
+                  ${barChartItem("Available Volunteers", avail, Math.max(10, members.length))}
+                  ${barChartItem("Busy Volunteers", busy, Math.max(10, members.length))}
+                  ${barChartItem("Pending Requests", pending, Math.max(5, deptReqs.length + 2))}
+                  ${barChartItem("Accepted Requests", accepted, Math.max(5, deptReqs.length + 2))}
+                  ${barChartItem("Completed Requests", completed, Math.max(5, deptReqs.length + 2))}
+                </div>
+                <div>
+                  <h3>Availability Mix (Pie Ratio)</h3>
+                  <div style="width:140px; height:140px; border-radius:50%; margin:12px auto; background:conic-gradient(var(--green) 0% ${members.length ? Math.round((avail / members.length) * 100) : 50}%, var(--yellow) ${members.length ? Math.round((avail / members.length) * 100) : 50}% 100%);"></div>
+                  <p class="muted" style="text-align:center;">Green: Available (${avail}) | Yellow: Busy (${busy})</p>
+                </div>
+              </div>
+              <table>
+                <thead><tr><th>Vol ID</th><th>Name</th><th>Shift</th><th>Location</th><th>Status</th><th>Active</th><th>Completed</th></tr></thead>
+                <tbody>
+                  ${members.map((m) => `
+                    <tr>
+                      <td>${m.id}</td>
+                      <td>${esc(m.name)}</td>
+                      <td>${esc(m.shift)}</td>
+                      <td>${esc(m.location)}</td>
+                      <td><span class="badge ${m.status === "Available" ? "b-green" : "b-yellow"}">${m.status}</span></td>
+                      <td>${m.activeReq || 0}</td>
+                      <td>${m.completedReq || 0}</td>
+                    </tr>`).join("") || `<tr><td colspan="7" class="muted">No volunteers listed in this department yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>`;
+        }).join("");
+        return;
+      }
+
+      if (tab === "my_reqs") {
+        const relevant = db.emergencyRequests.filter(
+          (r) => r.department === vol.department || r.assignedVolId === vol.id
+        );
+        el.innerHTML = `
+          <div class="card">
+            <h2>Department & Assigned Requests (${esc(vol.department)})</h2>
+            <table>
+              <thead><tr><th>Req ID</th><th>Type</th><th>Visitor</th><th>Location</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${relevant.map((r) => {
+                  const lockedByOther = r.assignedVolId && r.assignedVolId !== vol.id && r.status !== "Pending";
+                  return `
+                    <tr>
+                      <td>${r.id}</td>
+                      <td>${r.type}</td>
+                      <td>${esc(r.visitorName)} (${r.visitorId})</td>
+                      <td>${esc(r.gps)}</td>
+                      <td>${esc(r.description)}<br><small class="muted">${esc(r.volunteerResponse || "")}</small></td>
+                      <td><span class="badge b-blue">${r.status}</span></td>
+                      <td>
+                        ${r.status === "Pending" ? `
+                          <button class="btn btn-sm btn-success" onclick="volActRequest('${r.id}', 'ACCEPT')">Accept</button>
+                          <button class="btn btn-sm btn-danger" onclick="volActRequest('${r.id}', 'REJECT')">Reject</button>
+                        ` : lockedByOther ? `<span class="muted">Claimed by ${r.assignedVolId}</span>` : `
+                          ${r.type === "WHEELCHAIR" ? `<button class="btn btn-sm btn-aqua" onclick="volActRequest('${r.id}', 'WHEELCHAIR_POINT')">Send Wheelchair & Point</button>` : `<button class="btn btn-sm btn-teal" onclick="volActRequest('${r.id}', 'ASSIST')">Provide Assistance</button>`}
+                          <button class="btn btn-sm btn-primary" onclick="volActRequest('${r.id}', 'COMPLETE')">Mark Completed</button>
+                        `}
+                      </td>
+                    </tr>`;
+                }).join("") || `<tr><td colspan="7" class="muted">No requests for your department right now.</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "notifications") {
+        const list = db.notifications.filter((n) => n.audience !== "GOV_ONLY" && (!n.dept || n.dept === vol.department));
+        el.innerHTML = `<div class="card"><h2>Department Notifications</h2>${list.map((n) => `<p style="padding:8px 0; border-bottom:1px solid var(--border-soft);">${esc(n.text)}</p>`).join("") || `<p class="muted">No notifications.</p>`}</div>`;
+        return;
+      }
+
+      if (tab === "comm") {
+        el.innerHTML = `<div class="card"><h2>Volunteer Coordination & Communication</h2><p class="muted">Coordinate active shifts and handoffs within ${esc(vol.department)}.</p><p style="margin-top:8px;">Assigned Duty Point: <strong>${esc(vol.location)}</strong> (${esc(vol.shift)})</p></div>`;
+      }
+    }
+
+    async function volActRequest(reqId, action) {
+  try {
+    const updated = await apiRequest(`/api/emergency-requests/${encodeURIComponent(reqId)}/action`, "POST", { action });
+    showToast(`Updated ${updated.id}: ${updated.status}`);
+    renderTabContent();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+    // --- GOVERNMENT OFFICIAL DASHBOARD ---
+    function renderGovTab(el, tab, gov) {
+      const overcapGhats = db.ghats.filter((g) => (g.occupancy / g.maxCap) * 100 > g.critPct);
+
+      if (tab === "home") {
+        el.innerHTML = `
+          <div class="grid-3">
+            <div class="card"><h3>Registered Visitors</h3><div class="stat-num">${db.visitors.length}</div></div>
+            <div class="card"><h3>Active Volunteers</h3><div class="stat-num">${db.volunteers.length}</div></div>
+            <div class="card"><h3>Overcapacity Ghats (Gov Alert)</h3><div class="stat-num" style="color:var(--red);">${overcapGhats.length}</div></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <h3>Government-Only Overcapacity Alerts</h3>
+            ${overcapGhats.map((g) => {
+              const pct = ((g.occupancy / g.maxCap) * 100).toFixed(1);
+              return `<p style="color:var(--red); font-weight:700; margin:6px 0;">RED ALERT — ${g.name}: ${g.occupancy} / ${g.maxCap} (${pct}%)</p>`;
+            }).join("") || `<p class="muted">No ghats currently above permitted capacity.</p>`}
+          </div>`;
+        return;
+      }
+
+      if (tab === "visitors") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Registered Visitors (${db.visitors.length})</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>City / District</th><th>Visit Date</th><th>Group</th><th>Elderly</th><th>Disability</th></tr></thead>
+              <tbody>
+                ${db.visitors.map((v) => `
+                  <tr><td>${v.id}</td><td>${esc(v.fullName)}</td><td>${esc(v.city)}, ${esc(v.district)}</td><td>${v.visitDate}</td><td>${v.groupSize}</td><td>${v.elderlyCount}</td><td>${v.disability}</td></tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "volunteers" || tab === "departments") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Volunteer & Department Management</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Shift</th><th>Location</th><th>Status</th><th>Assign Location</th></tr></thead>
+              <tbody>
+                ${db.volunteers.map((m, idx) => `
+                  <tr>
+                    <td>${m.id}</td><td>${esc(m.name)}</td><td>${esc(m.department)}</td><td>${esc(m.shift)}</td>
+                    <td><input id="locInput_${idx}" value="${esc(m.location)}" style="padding:5px 8px;" /></td>
+                    <td>${m.status}</td>
+                    <td><button class="btn btn-sm btn-primary" onclick="govReassignVol(${idx})">Update</button></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "missing_reports") {
+        const missing = db.emergencyRequests.filter((r) => r.type === "MISSING_PERSON" || r.category?.toLowerCase().includes("missing"));
+        el.innerHTML = `<div class="card"><h2>Missing Person Reports</h2><p class="muted">Total logged: ${missing.length}</p></div>`;
+        return;
+      }
+
+      if (tab === "emergency_reports") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Emergency & Helpline Reports</h2>
+            <table>
+              <thead><tr><th>Req ID</th><th>Type</th><th>Visitor</th><th>GPS</th><th>Status</th><th>Response</th></tr></thead>
+              <tbody>
+                ${db.emergencyRequests.map((r) => `
+                  <tr><td>${r.id}</td><td>${r.type}</td><td>${esc(r.visitorName)} (${r.visitorId})</td><td>${esc(r.gps)}</td><td>${r.status}</td><td>${esc(r.volunteerResponse || "-")}</td></tr>
+                `).join("") || `<tr><td colspan="6" class="muted">No emergency requests recorded.</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (tab === "crowd" || tab === "ghats") {
+        renderGhatMonitoring(el);
+        return;
+      }
+
+      if (tab === "accommodations") {
+        el.innerHTML = `<div class="card"><h2>East Godavari Accommodation & Facilities Directory</h2><p class="muted">Hotels: ${EAST_GODAVARI_FACILITIES.hotels.length} | Restaurants: ${EAST_GODAVARI_FACILITIES.restaurants.length} | Temples: ${EAST_GODAVARI_FACILITIES.temples.length} | Hospitals: ${EAST_GODAVARI_FACILITIES.hospitals.length}</p></div>`;
+        return;
+      }
+
+      if (tab === "analytics") {
+        el.innerHTML = `
+          <div class="card">
+            <h2>Reports, Crowd Density & Audit Trail</h2>
+            ${db.ghats.map((g) => {
+              const pct = Number(((g.occupancy / g.maxCap) * 100).toFixed(1));
+              return barChartItem(`${g.name} (${pct}%)`, Math.min(pct, 100), 100);
+            }).join("")}
+            <h3 style="margin-top:16px;">Recent Audit Logs</h3>
+            <table>
+              <thead><tr><th>Time</th><th>Role</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody>
+                ${db.auditLogs.slice(0, 12).map((a) => `<tr><td>${a.time}</td><td>${a.role}</td><td>${a.actorId}</td><td>${a.action}</td><td>${esc(a.details)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+   async function govReassignVol(idx) {
+  const inp = document.getElementById("locInput_" + idx);
+  if (!inp || !db.volunteers[idx]) return;
+  try {
+    await apiRequest(`/api/gov/volunteers/${encodeURIComponent(db.volunteers[idx].id)}/location`, "PATCH", {
+      location: inp.value.trim()
+    });
+    showToast("Volunteer assignment updated.");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function recordGhatQrScan(ghatIdx, direction) {
+  const ghat = db.ghats[ghatIdx];
+  const qrCode = (document.getElementById("ghatQrToken")?.value || "QR-VIS-1001").trim();
+  try {
+    const res = await apiRequest(`/api/ghats/${encodeURIComponent(ghat.id)}/scan`, "POST", { direction, qrCode });
+    if (res.overcapacityAlert) {
+      showToast(`RED ALERT: ${res.overcapacityAlert}`);
+    } else {
+      showToast(`${direction} recorded at ${ghat.name}.`);
+    }
+    renderTabContent();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+  function renderGhatMonitoring(el) {
+const cardsHtml = db.ghats.map((g, idx) => {
+const pct = Number(((g.occupancy / g.maxCap) * 100).toFixed(1));
+const avail = g.maxCap - g.occupancy;
+let statusLabel = "GREEN (Safe)";
+let badgeClass = "b-green";
+if (pct > g.critPct) {
+statusLabel = "RED (Capacity Exceeded)";
+badgeClass = "b-red";
+} else if (pct >= g.warnPct) {
+statusLabel = "YELLOW (Approaching Capacity)";
+badgeClass = "b-yellow";
+}
+return `
+<div class="card">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<h3>${esc(g.name)}</h3>
+<span class="badge ${badgeClass}">${statusLabel}</span>
+</div>
+<p class="muted" style="margin-top:4px;">Max Permitted Capacity: <strong>${g.maxCap}</strong> | Available Capacity: <strong>${avail}</strong></p>
+
+<div class="stat-num">${g.occupancy} <span style="font-size:1rem; font-weight:600;">(${pct}%)</span></div>
+
+<p class="muted">Entry Count: <strong>${g.entry}</strong> | Exit Count: <strong>${g.exit}</strong></p>
+
+<div class="btn-row">
+
+<button class="btn btn-sm btn-teal" onclick="recordGhatQrScan(${idx}, 'ENTRY')">Scan QR Entry (+1)</button>
+
+<button class="btn btn-sm btn-aqua" onclick="recordGhatQrScan(${idx}, 'EXIT')">Scan QR Exit (-1)</button>
+
+</div>
+
+</div>`;
+
+}).join("");
+
+
+
+el.innerHTML = `
+
+<div class="card" style="margin-bottom:16px;">
+
+<h2>Ghat Crowd Monitoring & QR Entry/Exit Counting</h2>
+
+<p class="muted">Formula: <code>(Current Occupancy / Maximum Permitted Capacity) × 100</code>. Counts only validated QR entry/exit scans (never claims automatic detection of unscanned people). RED overcapacity alerts are restricted to authorized government officials.</p>
+
+<div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+
+<input id="ghatQrToken" placeholder="Visitor QR Code (e.g. QR-VIS-1001)" value="QR-VIS-1001" style="max-width:260px;" />
+
+<span class="muted" style="align-self:center;">Duplicate scan IDs are blocked automatically.</span>
+
+</div>
+
+</div>
+
+<div class="grid-3">${cardsHtml}</div>`;
+
+}
+    function barChartItem(label, value, max) {
+      const w = Math.min(100, Math.round((value / Math.max(1, max)) * 100));
+      return `
+        <div class="bar-row">
+          <div class="bar-label"><span>${esc(label)}</span><strong>${value}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%;"></div></div>
+        </div>`;
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
